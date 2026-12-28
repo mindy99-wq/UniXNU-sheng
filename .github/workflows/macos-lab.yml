@@ -63,8 +63,24 @@ jobs:
       - name: Check out device sources
         uses: actions/checkout@v4
         with:
+          repository: UniXNU/UniXNU-sheng
+          ref: v1.0.2
           path: device
           submodules: recursive
+
+      - name: Patch sheng board for unixnu partition
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('device/board.toml')
+          t = p.read_text()
+          for old, new in [('"first_lba" = 3094592', '"first_lba" = 30452480'), ('"last_lba" = 64007162', '"last_lba" = 64006911'), ('data_gib = 215', 'data_gib = 108'), ('"data_gib" = 210', '"data_gib" = 108')]:
+              assert t.count(old) >= 1, old
+              t = t.replace(old, new)
+          p.write_text(t)
+          print('patched device/board.toml for 128 GiB unixnu')
+          PY
+
 
       - name: Resolve refs and build target
         id: refs
