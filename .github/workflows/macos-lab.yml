@@ -1,4 +1,4 @@
-﻿name: sheng macOS lab
+﻿﻿name: sheng macOS lab
 
 on:
   workflow_dispatch:
@@ -83,6 +83,13 @@ jobs:
           t = t.replace(old, new)
           p.write_text(t)
           print('patched device/board.toml for 128 GiB unixnu and Apple Account sign-in (aks-keybag=0)')
+          r = Path('device/drivers/ShengUfs/RootLayout.h')
+          rt = r.read_text()
+          old_root = 'static const char wanted[] = "userdata";'
+          new_root = 'static const char wanted[] = "unixnu";'
+          assert rt.count(old_root) == 1, 'RootLayout wanted[] userdata not found exactly once'
+          r.write_text(rt.replace(old_root, new_root))
+          print('patched device/drivers/ShengUfs/RootLayout.h to use unixnu partition')
           PY
 
 
@@ -377,4 +384,5 @@ jobs:
             ${{ steps.refs.outputs.work_dir }}/tree/.cache/xnu-work
             ${{ steps.refs.outputs.work_dir }}/tree/.cache/fakeroot
             ${{ steps.refs.outputs.work_dir }}/tree/build/xnu
+
 
