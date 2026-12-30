@@ -1,4 +1,4 @@
-name: sheng macOS lab
+﻿name: sheng macOS lab
 
 on:
   workflow_dispatch:
@@ -68,7 +68,7 @@ jobs:
           path: device
           submodules: recursive
 
-      - name: Patch sheng board for unixnu partition
+      - name: Patch sheng board for unixnu partition and Apple Account sign-in
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -77,8 +77,12 @@ jobs:
           for old, new in [('"first_lba" = 3094592', '"first_lba" = 30452480'), ('"last_lba" = 64007162', '"last_lba" = 64006911'), ('data_gib = 215', 'data_gib = 108'), ('"data_gib" = 210', '"data_gib" = 108')]:
               assert t.count(old) >= 1, old
               t = t.replace(old, new)
+          old = '"aks=1", "aks-sls=3", "aks-data-identity=1", "aks-keybag=1"'
+          new = '"aks=1", "aks-data-identity=1", "aks-keybag=0"'
+          assert t.count(old) == 1, 'macOS 27.3 AKS kernel args not found exactly once'
+          t = t.replace(old, new)
           p.write_text(t)
-          print('patched device/board.toml for 128 GiB unixnu')
+          print('patched device/board.toml for 128 GiB unixnu and Apple Account sign-in (aks-keybag=0)')
           PY
 
 
@@ -373,3 +377,4 @@ jobs:
             ${{ steps.refs.outputs.work_dir }}/tree/.cache/xnu-work
             ${{ steps.refs.outputs.work_dir }}/tree/.cache/fakeroot
             ${{ steps.refs.outputs.work_dir }}/tree/build/xnu
+
