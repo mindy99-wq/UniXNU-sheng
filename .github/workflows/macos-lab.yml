@@ -1,4 +1,4 @@
-﻿﻿name: sheng macOS lab
+name: sheng macOS lab
 
 on:
   workflow_dispatch:
